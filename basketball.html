@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniInstagram</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: #fafafa;
+}
+/* Sidebar */
+#sidebar {
+  width: 200px;
+  background: #ff2d95;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+}
+#sidebar button {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 15px;
+  cursor: pointer;
+  font-size: 16px;
+  text-align: left;
+}
+#sidebar button:hover {
+  background: rgba(255,255,255,0.2);
+}
+/* Main content */
+#main {
+  flex: 1;
+  overflow-y: auto;
+}
+header {
+  background: #ff2d95;
+  color: white;
+  padding: 10px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+}
+/* Profile */
+#profile-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  justify-content: center;
+}
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+/* Stories */
+#stories {
+  padding: 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.story-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 10px;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+/* Upload */
+#upload-section {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px;
+}
+/* Feed and Profile Grid */
+#feed, #profile-feed {
+  max-width: 600px;
+  margin: 0 auto;
+}
+.post {
+  background: white;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.post img {
+  width: 100%;
+  display: block;
+}
+.post .caption {
+  padding: 10px;
+}
+.post .actions {
+  display: flex;
+  gap: 10px;
+  padding: 5px 10px;
+}
+#profile-feed {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+#profile-feed img {
+  width: 100%;
+  border-radius: 5px;
+  cursor: pointer;
+}
+button {
+  cursor: pointer;
+  background-color: #ff2d95;
+  border: none;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <button onclick="showPage('home')">🏠 Home</button>
+  <button onclick="showPage('explore')">🔍 Explore</button>
+  <button onclick="showPage('profile')">👤 Profile</button>
+</div>
+
+<div id="main">
+  <!-- Home Page -->
+  <div id="home-page">
+    <header><h1>MiniInstagram</h1></header>
+    <section id="profile-section">
+      <img id="userAvatar" src="https://i.imgur.com/1X6kHnA.png" alt="Avatar" class="avatar">
+      <span id="username">User123</span>
+      <button id="followBtn">Follow</button>
+    </section>
+    <section id="stories">
+      <h2>Stories</h2>
+      <div id="storyList"></div>
+    </section>
+    <section id="upload-section">
+      <input type="file" id="imageInput" accept="image/*">
+      <input type="text" id="captionInput" placeholder="Write a caption...">
+      <button id="postBtn">Post</button>
+    </section>
+    <section id="feed"></section>
+  </div>
+
+  <!-- Explore Page -->
+  <div id="explore-page" style="display:none;">
+    <header><h1>Explore</h1></header>
+    <p style="text-align:center; margin-top:50px;">Coming Soon!</p>
+  </div>
+
+  <!-- Profile Page -->
+  <div id="profile-page" style="display:none;">
+    <header><h1>My Profile</h1></header>
+    <section id="profile-feed"></section>
+  </div>
+</div>
+
+<script>
+let username = "User123";
+let userAvatar = "https://i.imgur.com/1X6kHnA.png";
+let following = false;
+
+const feed = document.getElementById('feed');
+const profileFeed = document.getElementById('profile-feed');
+const postBtn = document.getElementById('postBtn');
+const imageInput = document.getElementById('imageInput');
+const captionInput = document.getElementById('captionInput');
+const followBtn = document.getElementById('followBtn');
+const storyList = document.getElementById('storyList');
+const userAvatarEl = document.getElementById('userAvatar');
+const usernameEl = document.getElementById('username');
+
+userAvatarEl.src = userAvatar;
+usernameEl.innerText = username;
+
+followBtn.addEventListener('click', () => {
+  following = !following;
+  followBtn.innerText = following ? 'Unfollow' : 'Follow';
+});
+
+function showPage(page) {
+  document.getElementById('home-page').style.display='none';
+  document.getElementById('explore-page').style.display='none';
+  document.getElementById('profile-page').style.display='none';
+  if(page==='home') document.getElementById('home-page').style.display='block';
+  if(page==='explore') document.getElementById('explore-page').style.display='block';
+  if(page==='profile') document.getElementById('profile-page').style.display='block';
+}
+
+// Stories
+let stories = JSON.parse(localStorage.getItem('stories')) || [];
+function renderStories() {
+  storyList.innerHTML='';
+  stories.forEach((story)=>{
+    const storyEl=document.createElement('img');
+    storyEl.src=story.image;
+    storyEl.className='story-avatar';
+    storyEl.title=story.username;
+    storyEl.onclick=()=>alert(`Story by ${story.username}`);
+    storyList.appendChild(storyEl);
+  });
+}
+
+// Posts
+let posts = JSON.parse(localStorage.getItem('posts')) || [];
+function savePosts() { localStorage.setItem('posts', JSON.stringify(posts)); }
+
+function renderFeed() {
+  feed.innerHTML='';
+  profileFeed.innerHTML='';
+  posts.slice().reverse().forEach((post,index)=>{
+    const postEl=document.createElement('div');
+    postEl.className='post';
+    postEl.innerHTML=`
+      <div style="display:flex; align-items:center; padding:5px;">
+        <img src="${post.userAvatar}" class="avatar" style="width:40px; height:40px; margin-right:10px;">
+        <strong>${post.username}</strong>
+      </div>
+      <img src="${post.image}" alt="Post Image">
+      <div class="caption">${post.caption}</div>
+      <div class="actions">
+        <button onclick="likePost(${index})">❤️ ${post.likes}</button>
+        <button onclick="commentPost(${index})">💬 Comment</button>
+      </div>
+    `;
+    feed.appendChild(postEl);
+    // Profile grid
+    const profileImg = document.createElement('img');
+    profileImg.src = post.image;
+    profileFeed.appendChild(profileImg);
+  });
+}
+
+function likePost(index){posts[index].likes++; savePosts(); renderFeed();}
+function commentPost(index){const comment=prompt('Write your comment:'); if(comment){posts[index].comments.push(comment); alert('Comment added!');}}
+
+postBtn.addEventListener('click',()=>{
+  const file=imageInput.files[0];
+  const caption=captionInput.value||'';
+  if(file){
+    const reader=new FileReader();
+    reader.onload=function(e){
+      const newPost={image:e.target.result, caption, likes:0, comments:[], username, userAvatar};
+      posts.push(newPost); savePosts();
+      stories.push({username,image:e.target.result}); localStorage.setItem('stories', JSON.stringify(stories));
+      renderFeed(); renderStories(); imageInput.value=''; captionInput.value='';
+    }
+    reader.readAsDataURL(file);
+  } else { alert('Please select an image.'); }
+});
+
+// Initial render
+renderFeed();
+renderStories();
+</script>
+
+</body>
+</html>
